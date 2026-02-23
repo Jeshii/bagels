@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Bagel Recipes</title>
+    <link rel="stylesheet" href="/static/style.css">
+  </head>
+  <body>
+    <header>
+      <h1>Bagel Recipes</h1>
+    </header>
+    <main>
+      <div class="searchbox">
+        <input id="search" type="search" placeholder="Search recipes..." aria-label="Search recipes">
+        <button id="clear-search" type="button" class="clear-btn" aria-label="Clear search">×</button>
+      </div>
+
+      <div class="layout">
+        <aside class="list">
+          <ul id="recipe-list">
+            {% for b in bagels %}
+            <li class="recipe-item" data-id="{{ b.id }}" data-name="{{ b.name|e }}" data-description="{{ b.description|e }}" data-ingredients="{{ b.ingredients|e }}" data-instructions="{{ b.instructions|e }}">
+              <button class="recipe-btn">{{ b.name }}</button>
+            </li>
+            {% else %}
+            <li>No recipes yet.</li>
+            {% endfor %}
+          </ul>
+        </aside>
+
+        <section id="details" class="details hidden" aria-live="polite">
+          <button id="back" class="back">← Back to list</button>
+          <h2 id="detail-name"></h2>
+          <p id="detail-desc"></p>
+          <div id="detail-ingredients-wrap">
+            <h3>Ingredients</h3>
+            <ul id="detail-ingredients"></ul>
+          </div>
+          <div id="detail-instructions-wrap">
+            <h3>Instructions</h3>
+            <pre id="detail-instructions" class="instructions"></pre>
+          </div>
+        </section>
+      </div>
+    </main>
+    <script>
+      (function(){
+        const search = document.getElementById('search');
+        const clearBtn = document.getElementById('clear-search');
+        const list = document.getElementById('recipe-list');
+        const items = Array.from(list.querySelectorAll('.recipe-item'));
+        const details = document.getElementById('details');
+        const back = document.getElementById('back');
+
+        function showDetails(item){
+          const name = item.dataset.name || '';
+          const desc = item.dataset.description || '';
+          const ingredients = item.dataset.ingredients || '';
+          const instructions = item.dataset.instructions || '';
+          document.getElementById('detail-name').textContent = name;
+          document.getElementById('detail-desc').textContent = desc;
+
+          const ingList = document.getElementById('detail-ingredients');
+          ingList.innerHTML = '';
+          if(ingredients.trim()){
+            ingredients.split('\n').forEach(i=>{
+              const li = document.createElement('li'); li.textContent = i; ingList.appendChild(li);
+            });
+            document.getElementById('detail-ingredients-wrap').style.display = '';
+          } else {
+            document.getElementById('detail-ingredients-wrap').style.display = 'none';
+          }
+
+          const instr = document.getElementById('detail-instructions');
+          instr.textContent = instructions;
+          details.classList.remove('hidden');
+          list.parentElement.classList.add('narrow');
+        }
+
+        items.forEach(it=>{
+          const btn = it.querySelector('.recipe-btn');
+          btn.addEventListener('click', ()=> showDetails(it));
+        });
+
+        back.addEventListener('click', ()=>{
+          details.classList.add('hidden');
+          list.parentElement.classList.remove('narrow');
+        });
+
+        function updateClearVisibility(){
+          if(clearBtn){
+            clearBtn.style.display = search.value.trim() ? 'flex' : 'none';
+          }
+        }
+
+        search.addEventListener('input', ()=>{
+          updateClearVisibility();
+          const q = search.value.trim().toLowerCase();
+          items.forEach(it=>{
+            const name = (it.dataset.name||'').toLowerCase();
+            const desc = (it.dataset.description||'').toLowerCase();
+            const show = !q || name.includes(q) || desc.includes(q);
+            it.style.display = show ? '' : 'none';
+          });
+        });
+
+        if(clearBtn){
+          clearBtn.addEventListener('click', ()=>{
+            search.value = '';
+            search.focus();
+            search.dispatchEvent(new Event('input'));
+            updateClearVisibility();
+          });
+          updateClearVisibility();
+        }
+      })();
+    </script>
+  </body>
+</html>
