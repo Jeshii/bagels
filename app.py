@@ -49,10 +49,6 @@ def init_db(seed=True, force=False):
     session.close()
 
 
-app = Flask(__name__, template_folder='templates', static_folder='static')
-
-
-@app.route('/')
 def index():
     session = Session()
     bagels = session.query(Bagel).all()
@@ -60,6 +56,15 @@ def index():
     return render_template('index.html', bagels=bagels)
 
 
-if __name__ == '__main__':
-    init_db()
-    app.run(debug=True, host='0.0.0.0', port=5000)
+def create_app(config=None):
+    app = Flask(__name__, template_folder='templates', static_folder='static')
+    if config:
+        app.config.update(config)
+
+    # register simple route
+    app.add_url_rule('/', 'index', index)
+
+    return app
+
+
+# Note: use `create_app()` as the application factory.
